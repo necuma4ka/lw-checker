@@ -90,6 +90,10 @@ internal static class Program
                 string tempRoot = Path.Combine(Path.GetTempPath(), "lw-checker-run");
                 Directory.CreateDirectory(tempRoot);
 
+                // Подчищаем оставшиеся папки прошлых запусков (если приложение
+                // закрыли аварийно и автозагрузка не сработала).
+                CleanupSetupDirs(selfPath);
+
                 // Уникальная папка запуска: параллельные запуски не мешают друг другу,
                 // а после закрытия приложения удаляется именно эта папка.
                 string suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -150,6 +154,8 @@ internal static class Program
                 DeleteDirectoryWithRetry(workDir);
                 TryDeleteEmptyDirectory(Path.GetDirectoryName(workDir));
                 Trace("ephemeral cleanup done");
+                ScheduleSelfCleanup(selfPath);
+                Trace("self cleanup scheduled");
             }
 
             return 0;
@@ -382,6 +388,79 @@ internal static class Program
         catch
         {
             /* необязательно */
+        }
+    }
+
+    /**
+     * Удаляет папки lw-checker-setup-* прошлых запусков (кроме текущей):
+     * PowerShell-установщик скачивает EXE именно в такую временную папку.
+     */
+    private static void CleanupSetupDirs(string selfPath)
+    {
+        try
+        {
+            string ownDir = Path.GetDirectoryName(selfPath);
+            foreach (string dir in Directory.GetDirectories(Path.GetTempPath(), "lw-checker-setup-*"))
+            {
+                if (!string.IsNullOrEmpty(ownDir) &&
+                    string.Equals(Path.GetFullPath(dir).TrimEnd('\\'), Path.GetFullPath(ownDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                try { Directory.Delete(dir, true); } catch { /* занята другим запуском */ }
+            }
+        }
+        catch
+        {
+            /* необязательно */
+        }
+    }
+
+    /**
+     * После закрытия чекера удаляет сам временный EXE и его папку
+     * %TEMP%\lw-checker-setup-*. Запускается скрытый помощник PowerShell:
+     * он ждёт завершения этого процесса, удаляет файл и папку и сам выходит.
+     */
+    private static void ScheduleSelfCleanup(string selfPath)
+    {
+        try
+        {
+            string setupDir = Path.GetDirectoryName(selfPath);
+            if (string.IsNullOrEmpty(setupDir)) return;
+            string setupName = Path.GetFileName(setupDir);
+            if (string.IsNullOrEmpty(setupName) ||
+                !setupName.StartsWith("lw-checker-setup-", StringComparison.OrdinalIgnoreCase))
+            {
+                return; // EXE запущен не из временной папки установщика — не трогаем его
+            }
+
+            Environment.SetEnvironmentVariable("LW_CLEAN_EXE", selfPath);
+            Environment.SetEnvironmentVariable("LW_CLEAN_DIR", setupDir);
+
+            string script =
+                "for($i=0;$i -lt 80;$i++){ if(-not (Test-Path -LiteralPath $env:LW_CLEAN_EXE)){ break }; " +
+                "try { Remove-Item -LiteralPath $env:LW_CLEAN_EXE -Force -ErrorAction Stop } catch { Start-Sleep -Milliseconds 250 } }; " +
+                "Start-Sleep -Milliseconds 300; " +
+                "if($env:LW_CLEAN_DIR -and ((Split-Path -Leaf $env:LW_CLEAN_DIR) -like 'lw-checker-setup-*')){ " +
+                "Remove-Item -LiteralPath $env:LW_CLEAN_DIR -Recurse -Force -ErrorAction SilentlyContinue }";
+
+            string powershell = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.System),
+                "WindowsPowerShell",
+                "v1.0",
+                "powershell.exe");
+
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = File.Exists(powershell) ? powershell : "powershell.exe";
+            psi.Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command \"" + script + "\"";
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.WindowStyle = ProcessWindowStyle.Hidden;
+            Process.Start(psi);
+        }
+        catch
+        {
+            /* очистка не должна мешать запуску */
         }
     }
 
