@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Install Electron runtime
+        run: node node_modules/electron/install.js
+
       - name: Build single-file EXE and PowerShell installer
         run: npm run pack:single
 
