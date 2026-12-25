@@ -8,6 +8,10 @@ on:
       - README.md
   workflow_dispatch:
 
+concurrency:
+  group: build-release
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -43,7 +47,20 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
           Write-Host "Built LW Checker.exe SHA-256: $hash"
 
-          # dist\install.ps1 уже содержит актуальный SHA-256 и ссылку на releases/latest.
+          # 1. Сначала публикуем ассеты релиза.
+          Copy-Item -LiteralPath $exe -Destination 'dist\LWChecker.exe' -Force
+          Copy-Item -LiteralPath $shaFile -Destination 'dist\LWChecker.exe.sha256' -Force
+
+          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.0.0 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'LW Checker v1.0.0' --notes 'LW Checker — проверка игроков Minecraft на читы.'
+          }
+          gh release delete-asset v1.0.0 LWChecker.exe --repo $env:GITHUB_REPOSITORY --yes 2>$null
+          gh release delete-asset v1.0.0 LWChecker.exe.sha256 --repo $env:GITHUB_REPOSITORY --yes 2>$null
+          gh release upload v1.0.0 'dist\LWChecker.exe' 'dist\LWChecker.exe.sha256' --repo $env:GITHUB_REPOSITORY --clobber
+
+          # 2. Затем коммитим install.ps1 с актуальным SHA-256 (после успешной загрузки).
+          git pull --rebase origin main
           Copy-Item -LiteralPath 'dist\install.ps1' -Destination 'install.ps1' -Force
 
           git config user.name 'github-actions[bot]'
@@ -54,12 +71,3 @@ jobs:
             git commit -m 'Update PowerShell installer [skip ci]'
             git push origin HEAD:main
           }
-
-          Copy-Item -LiteralPath $exe -Destination 'dist\LWChecker.exe' -Force
-          Copy-Item -LiteralPath $shaFile -Destination 'dist\LWChecker.exe.sha256' -Force
-
-          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create v1.0.0 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'LW Checker v1.0.0' --notes 'LW Checker — проверка игроков Minecraft на читы.'
-          }
-          gh release upload v1.0.0 'dist\LWChecker.exe' 'dist\LWChecker.exe.sha256' --repo $env:GITHUB_REPOSITORY --clobber
