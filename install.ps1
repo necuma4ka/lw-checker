@@ -39,7 +39,7 @@ $script:DefaultExeUrl = "https://github.com/necuma4ka/lw-checker/releases/latest
 
 # SHA-256 текущей сборки. Меняется после каждой пересборки LW Checker.exe.
 # Пустая строка "" — не проверять хэш.
-$script:DefaultSha256 = "B8D26D662427521CE8436E088C6602028DF4678304349DE98504D06EA2F3242D"
+$script:DefaultSha256 = "04CF4837E15871D36DF1363CCC3EB53B1B05ED69828EC90E71ECD1DA2ECF0A1A"
 # ===================================================================
 
 $ErrorActionPreference = "Stop"
