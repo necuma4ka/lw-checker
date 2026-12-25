@@ -4,9 +4,10 @@
 
 .DESCRIPTION
     Скачивает одиночный LW Checker.exe во временную папку с прогресс-баром,
-    проверяет SHA-256 и сразу запускает чекер. Постоянный EXE на диск не
-    сохраняется, а после закрытия окна LW Checker все временные файлы
-    (включая распакованное приложение) удаляются.
+    проверяет SHA-256 и сразу запускает чекер, после чего окно PowerShell
+    автоматически закрывается. Постоянный EXE на диск не сохраняется, а после
+    закрытия окна LW Checker все временные файлы (включая распакованное
+    приложение и сам скачанный EXE) удаляются.
 
     Вариант 1 (скрипт лежит на сайте/GitHub, одна короткая команда у пользователя):
         powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://ВАШ_САЙТ/install.ps1 | iex"
@@ -39,13 +40,15 @@ $script:DefaultExeUrl = "https://github.com/necuma4ka/lw-checker/releases/latest
 
 # SHA-256 текущей сборки. Меняется после каждой пересборки LW Checker.exe.
 # Пустая строка "" — не проверять хэш.
-$script:DefaultSha256 = "B8D26D662427521CE8436E088C6602028DF4678304349DE98504D06EA2F3242D"
+$script:DefaultSha256 = "0DAD7A80EF8EAA63BAEBD2620311608C34A15D7C324A7A7CDD0E287E76CA60D9"
 # ===================================================================
 
 $ErrorActionPreference = "Stop"
 $script:FromIex = [string]::IsNullOrEmpty($PSScriptRoot)
 $script:ExitCode = 0
+$setupDir = $null
 $tempExe = $null
+$launched = $false
 
 if ($Url) { $script:TargetUrl = $Url } else { $script:TargetUrl = $script:DefaultExeUrl }
 if ($Sha256 -eq "__DEFAULT__") { $script:TargetHash = $script:DefaultSha256 } else { $script:TargetHash = $Sha256 }
@@ -177,8 +180,10 @@ try {
         throw "Не указана ссылка на LW Checker.exe. Впишите её в `$DefaultExeUrl в начале скрипта или передайте параметр -Url."
     }
 
-    # Скачиваем во временную папку: постоянный EXE на диск не сохраняется.
-    $tempExe = Join-Path $env:TEMP ('LWChecker-' + [Guid]::NewGuid().ToString('N') + '.exe')
+    # Скачиваем в уникальную временную папку: постоянный EXE на диск не сохраняется.
+    $setupDir = Join-Path $env:TEMP ('lw-checker-setup-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    New-Item -ItemType Directory -Force -Path $setupDir | Out-Null
+    $tempExe = Join-Path $setupDir 'LWChecker.exe'
 
     Write-Step '1/3' 'Загрузка LW Checker'
     Write-Host "       $($script:TargetUrl)" -ForegroundColor DarkGray
@@ -209,12 +214,13 @@ try {
     }
     else {
         Write-Host '       Запускаю LW Checker во временной папке…' -ForegroundColor Gray
-        Write-Host '       Постоянный EXE не создаётся: после закрытия чекера всё будет удалено.' -ForegroundColor DarkGray
+        Write-Host '       Постоянный EXE не создаётся, окно PowerShell сейчас закроется.' -ForegroundColor DarkGray
 
         $oldEphemeral = $env:LW_CHECKER_EPHEMERAL
         $env:LW_CHECKER_EPHEMERAL = '1'
         try {
-            $proc = Start-Process -FilePath $tempExe -PassThru
+            Start-Process -FilePath $tempExe | Out-Null
+            $launched = $true
         }
         finally {
             if ($null -eq $oldEphemeral) {
@@ -226,14 +232,8 @@ try {
         }
 
         Write-Host ''
-        Write-Host ('  ' + ('─' * 51)) -ForegroundColor DarkGray
-        Write-Host '  LW Checker запущен.' -ForegroundColor Green
-        Write-Host '  Закройте окно чекера — после закрытия он будет удалён с компьютера.' -ForegroundColor Cyan
-        Write-Host ''
-
-        if ($proc) { $proc.WaitForExit() }
-
-        Write-Host '  LW Checker закрыт. Временные файлы удалены.' -ForegroundColor Green
+        Write-Host '  LW Checker запущен. Закрываю PowerShell…' -ForegroundColor Green
+        Write-Host '  После закрытия окна чекера все временные файлы удалятся автоматически.' -ForegroundColor DarkGray
         Write-Host ''
     }
 }
@@ -250,10 +250,12 @@ catch {
     $script:ExitCode = 1
 }
 finally {
-    if ($tempExe -and (Test-Path -LiteralPath $tempExe)) {
+    # Если запуск не состоялся (ошибка или -NoLaunch) — сразу убираем временную
+    # папку. После успешного запуска её удалит сам лаунчер, когда закроют чекер.
+    if (-not $launched -and $setupDir -and (Test-Path -LiteralPath $setupDir)) {
         for ($attempt = 0; $attempt -lt 10; $attempt++) {
             try {
-                Remove-Item -LiteralPath $tempExe -Force -ErrorAction Stop
+                Remove-Item -LiteralPath $setupDir -Recurse -Force -ErrorAction Stop
                 break
             }
             catch {
