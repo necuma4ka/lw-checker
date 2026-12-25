@@ -1,0 +1,62 @@
+name: Build LW Checker release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - install.ps1
+      - README.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build single-file EXE and PowerShell installer
+        run: npm run pack:single
+
+      - name: Publish release and update installer hash
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'dist\LW Checker.exe'
+          $shaFile = 'dist\LW Checker.exe.sha256'
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+          Write-Host "Built LW Checker.exe SHA-256: $hash"
+
+          # dist\install.ps1 уже содержит актуальный SHA-256 и ссылку на releases/latest.
+          Copy-Item -LiteralPath 'dist\install.ps1' -Destination 'install.ps1' -Force
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add install.ps1
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m 'Update PowerShell installer [skip ci]'
+            git push origin HEAD:main
+          }
+
+          Copy-Item -LiteralPath $exe -Destination 'dist\LWChecker.exe' -Force
+          Copy-Item -LiteralPath $shaFile -Destination 'dist\LWChecker.exe.sha256' -Force
+
+          gh release view v1.0.0 --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.0.0 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'LW Checker v1.0.0' --notes 'LW Checker — проверка игроков Minecraft на читы.'
+          }
+          gh release upload v1.0.0 'dist\LWChecker.exe' 'dist\LWChecker.exe.sha256' --repo $env:GITHUB_REPOSITORY --clobber

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LW Checker — Панель проверки</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="main.css" />
+  </head>
+  <body class="main-page">
+    <div class="app" id="app" data-view="idle">
+      <!-- Анимированный фон: звёзды, туманности и портал Края -->
+      <div class="backdrop" aria-hidden="true">
+        <canvas class="backdrop__canvas" data-backdrop-canvas></canvas>
+        <div class="backdrop__nebula backdrop__nebula--a"></div>
+        <div class="backdrop__nebula backdrop__nebula--b"></div>
+        <div class="backdrop__nebula backdrop__nebula--c"></div>
+        <div class="backdrop__portal">
+          <span class="backdrop__ring backdrop__ring--1"></span>
+          <span class="backdrop__ring backdrop__ring--2"></span>
+          <span class="backdrop__ring backdrop__ring--3"></span>
+          <span class="backdrop__swirl"></span>
+        </div>
+        <div class="backdrop__state"></div>
+        <div class="backdrop__grid"></div>
+        <div class="backdrop__vignette"></div>
+        <div class="backdrop__noise"></div>
+      </div>
+
+      <!-- Верхняя панель -->
+      <header class="topbar">
+        <div class="topbar__brand">
+          <img class="topbar__logo" src="../assets/img/logo.svg" alt="" draggable="false" />
+          <span class="topbar__name">LW CHECKER</span>
+          <span class="topbar__slash" aria-hidden="true"></span>
+          <span class="topbar__page" id="topbarPage">Панель проверки</span>
+        </div>
+
+        <div class="topbar__right">
+          <div class="role-chip" title="Доступ проверяющего подтверждён">
+            <span class="role-chip__icon" aria-hidden="true">
+              <img class="sprite" src="../assets/img/icons/enderman.svg" alt="" draggable="false" />
+            </span>
+            <span class="role-chip__text">
+              <span class="role-chip__role">Проверяющий</span>
+              <span class="role-chip__status"><i></i> доступ подтверждён</span>
+            </span>
+          </div>
+
+          <div class="win-controls">
+            <button class="win-btn" type="button" data-win="minimize" aria-label="Свернуть окно" title="Свернуть">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 8h10" />
+              </svg>
+            </button>
+            <button class="win-btn" type="button" data-win="maximize" aria-label="Развернуть окно" title="Развернуть">
+              <svg class="icon-maximize" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3.3" y="3.3" width="9.4" height="9.4" rx="1.4" />
+              </svg>
+              <svg class="icon-restore" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.6" y="5.1" width="8.2" height="8.2" rx="1.3" />
+                <path d="M5.4 5V3.8a1.2 1.2 0 011.2-1.2h5.5A1.2 1.2 0 0113.3 3.8v5.5a1.2 1.2 0 01-1.2 1.2H11" />
+              </svg>
+            </button>
+            <button class="win-btn win-btn--close" type="button" data-win="close" aria-label="Закрыть окно" title="Закрыть">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Основная сцена -->
+      <main class="stage">
+        <!-- Центральный блок -->
+        <section class="hero" aria-labelledby="heroTitle">
+          <div class="hero-panel">
+            <span class="hero-panel__shine" aria-hidden="true"></span>
+            <div class="hero-panel__top">
+              <div class="hero__eyebrow">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Система готова к проверке</span>
+              </div>
+            </div>
+
+            <h1 class="hero__title" id="heroTitle">
+              <span class="hero__title-top">Проверка игроков</span>
+              <span class="hero__title-grad">на читы</span>
+            </h1>
+
+            <p class="hero__sub">
+              Запустите проверку в один клик — LW Checker проверит клиент игрока на наличие
+              сторонних программ.
+            </p>
+
+            <div class="hero__cta">
+              <button class="start-btn" id="startCheck" type="button">
+                <span class="start-btn__badge" aria-hidden="true">
+                  <img class="sprite start-btn__sprite" src="../assets/img/icons/eye-ender.svg" alt="" draggable="false" />
+                </span>
+                <span class="start-btn__label">Начать проверку</span>
+                <span class="start-btn__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 12h14" />
+                    <path d="M13 6.5l5.5 5.5-5.5 5.5" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <button class="more-btn" id="programsBtn" type="button">
+              <span class="more-btn__icon" aria-hidden="true">
+                <img class="sprite more-btn__sprite" src="../assets/img/icons/portal-frame.svg" alt="" draggable="false" />
+              </span>
+              <span class="more-btn__text">
+                <span class="more-btn__title">Дополнительные программы</span>
+                <span class="more-btn__sub">Everifying · ShellBack · System Informer · и ещё 3</span>
+              </span>
+              <span class="more-btn__arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5.5l6.5 6.5L9 18.5" />
+                </svg>
+              </span>
+            </button>
+
+            <div class="hero-features">
+              <div class="hero-feature">
+                <span class="hero-feature__icon" aria-hidden="true">
+                  <img class="sprite" src="../assets/img/icons/eye-ender.svg" alt="" draggable="false" />
+                </span>
+                <span class="hero-feature__text">
+                  <strong>Сигнатуры и JAR-аудит</strong>
+                  <span>Имена, размеры, метаданные Fabric / Forge</span>
+                </span>
+              </div>
+              <div class="hero-feature">
+                <span class="hero-feature__icon" aria-hidden="true">
+                  <img class="sprite" src="../assets/img/icons/compass.svg" alt="" draggable="false" />
+                </span>
+                <span class="hero-feature__text">
+                  <strong>Системные следы</strong>
+                  <span>JavaLauncher.log и uTorrent configs</span>
+                </span>
+              </div>
+              <div class="hero-feature">
+                <span class="hero-feature__icon" aria-hidden="true">
+                  <img class="sprite" src="../assets/img/icons/elytra.svg" alt="" draggable="false" />
+                </span>
+                <span class="hero-feature__text">
+                  <strong>Браузеры</strong>
+                  <span>Проверка авторизации и сессий</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Экран проверки -->
+        <section class="view scan-view" id="scanView" hidden aria-live="polite">
+          <div class="scan-card">
+            <div class="scan-card__top">
+              <div class="scan-radar" aria-hidden="true">
+                <span class="scan-radar__ring scan-radar__ring--1"></span>
+                <span class="scan-radar__ring scan-radar__ring--2"></span>
+                <span class="scan-radar__ring scan-radar__ring--3"></span>
+                <span class="scan-radar__sweep"></span>
+                <span class="scan-radar__orbit"></span>
+                <span class="scan-radar__core">
+                  <img class="sprite" src="../assets/img/icons/eye-ender.svg" alt="" draggable="false" />
+                </span>
+              </div>
+
+              <div class="scan-info">
+                <div class="scan-kicker">
+                  <span class="scan-kicker__dot" aria-hidden="true"></span>
+                  <span id="scanPhaseLabel">ПОДГОТОВКА</span>
+                  <span class="scan-kicker__sep" aria-hidden="true">/</span>
+                  <span class="scan-kicker__brand">LW VERIFIER</span>
+                </div>
+                <h2 class="scan-title" id="scanTitle">Загрузка верификатора…</h2>
+                <p class="scan-sub" id="scanSub">Модуль проверки размещается в защищённой временной папке</p>
+
+                <div class="scan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scanProgress">
+                  <div class="scan-progress__track">
+                    <div class="scan-progress__fill" id="scanProgressFill"></div>
+                  </div>
+                  <div class="scan-progress__meta">
+                    <span id="scanStepText">Подготовка верификатора</span>
+                    <span id="scanPercent">0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="scan-feed" aria-label="Поток сигнатур верификатора">
+              <div class="scan-feed__head">
+                <span class="scan-feed__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="scan-feed__title">Поток верификатора</span>
+                <span class="scan-feed__mode">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="10.5" width="14" height="10" rx="3" />
+                    <path d="M8.2 10.5V7.8a3.8 3.8 0 017.6 0v2.7" />
+                    <path d="M12 14.6v2.2" />
+                  </svg>
+                  скрытый режим
+                </span>
+              </div>
+              <div class="scan-feed__lines" id="scanFeedLines">
+                <div class="scan-feed__placeholder" id="scanFeedPlaceholder">Ожидание верификатора<span class="scan-feed__caret"></span></div>
+              </div>
+            </div>
+
+            <div class="scan-card__foot">
+              <span class="scan-card__foot-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 12s3.1-6 8.5-6 8.5 6 8.5 6-3.1 6-8.5 6-8.5-6-8.5-6z" />
+                  <path d="M4 4l16 16" />
+                </svg>
+                Внешние окна не открываются
+              </span>
+              <span class="scan-card__foot-counter" id="scanCounter">Скрытый режим · окна не открываются</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Экран ERROR -->
+        <section class="view error-view" id="errorView" hidden aria-live="assertive">
+          <button class="back-home-btn" id="errorBackBtn" type="button" title="Вернуться в главное меню">
+            <span class="back-home-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19.5 12h-15" />
+                <path d="M10.5 6.5L5 12l5.5 5.5" />
+              </svg>
+            </span>
+            <span>В главное меню</span>
+          </button>
+          <div class="result-card result-card--error">
+            <div class="result-emblem result-emblem--error" aria-hidden="true">
+              <img class="sprite result-emblem__sprite" src="../assets/img/icons/crystal-alert.svg" alt="" draggable="false" />
+              <span class="result-emblem__ping"></span>
+            </div>
+            <div class="result-code result-code--error" id="errorWord">ERROR</div>
+            <h2 class="result-title" id="errorTitle">Обнаружены подозрительные элементы</h2>
+            <p class="result-sub" id="errorSub">Верификатор нашёл подозрительные совпадения. Проверьте список.</p>
+
+            <div class="result-actions">
+              <button class="primary-btn primary-btn--error" id="detailsBtn" type="button">
+                <span>Подробнее</span>
+                <span class="primary-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 12h14" />
+                    <path d="M13 6.5l5.5 5.5-5.5 5.5" />
+                  </svg>
+                </span>
+              </button>
+              <button class="primary-btn primary-btn--error" id="retryBtn" type="button" hidden>
+                <span>Повторить проверку</span>
+                <span class="primary-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 11a8 8 0 10-2.3 5.7" />
+                    <path d="M20 4.5V11h-6.5" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <p class="result-note" id="errorNote">
+              <img class="sprite result-note__sprite" src="../assets/img/icons/eye-ender.svg" alt="" draggable="false" />
+              <span>В списке можно открыть каждый подозрительный элемент прямо на компьютере</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- Экран подробностей -->
+        <section class="view details-view" id="detailsView" hidden aria-label="Результаты проверки">
+          <div class="details-panel">
+            <header class="details-head">
+              <div class="details-head__text">
+                <span class="details-kicker"><i aria-hidden="true"></i> Результаты проверки</span>
+                <h2 class="details-title">Подозрительные элементы <span class="details-count" id="detailsCount">0</span></h2>
+                <p class="details-sub">
+                  Нажмите на любой элемент — проводник откроет его на компьютере, а находки браузера откроются в соответствующем браузере.
+                </p>
+              </div>
+              <button class="ghost-btn" id="backBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19.5 12h-14" />
+                  <path d="M11 6.5L5.5 12 11 17.5" />
+                </svg>
+                Назад
+              </button>
+            </header>
+
+            <div class="findings" id="findingsList" role="list" aria-label="Список подозрительных элементов"></div>
+
+            <footer class="details-foot">
+              <span id="detailsStats">Проверено файлов: 0</span>
+              <span class="details-foot__brand">
+                <img class="sprite details-foot__sprite" src="../assets/img/icons/eye-ender.svg" alt="" draggable="false" />
+                LW Checker · отчёт верификатора
+              </span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Экран SUCCESS -->
+        <section class="view success-view" id="successView" hidden aria-live="polite">
+          <div class="success-card">
+            <div class="success-ring" aria-hidden="true">
+              <span class="success-ring__halo"></span>
+              <span class="success-ring__ripple"></span>
+              <span class="success-ring__ripple success-ring__ripple--late"></span>
+              <span class="success-ring__circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.2 12.6l4.5 4.5L18.9 7.4" />
+                </svg>
+              </span>
+              <span class="success-ring__orbit"><i></i><i></i></span>
+            </div>
+            <div class="result-code result-code--success">SUCCESS</div>
+            <h2 class="success-title">Проверка успешно пройдена</h2>
+            <p class="success-sub">Ничего подозрительного не найдено. Читы и сторонние программы не обнаружены.</p>
+
+            <div class="autoclose">
+              <span class="autoclose__icon" aria-hidden="true">
+                <img class="sprite" src="../assets/img/icons/compass.svg" alt="" draggable="false" />
+              </span>
+              <div class="autoclose__text">
+                <strong>Проверка завершена</strong>
+                <p>
+                  Чекер автоматически закроется через <b id="autoCloseTimer">01:00</b>. Все загруженные файлы
+                  верификатора и временные данные будут удалены.
+                </p>
+              </div>
+            </div>
+            <div class="autoclose__bar" aria-hidden="true"><div id="autoCloseFill"></div></div>
+
+            <p class="success-note">
+              <img class="sprite success-note__sprite" src="../assets/img/icons/ender-pearl.svg" alt="" draggable="false" />
+              Проверено файлов: <b id="successFiles">0</b> · 11 сигнатур + аудит JAR + 3 системные проверки
+            </p>
+          </div>
+        </section>
+
+        <!-- Экран дополнительных программ -->
+        <section class="view programs-view" id="programsView" hidden aria-label="Дополнительные программы">
+          <div class="programs-panel">
+            <header class="programs-head">
+              <div class="programs-head__text">
+                <span class="programs-kicker"><i aria-hidden="true"></i> Инструменты проверяющего</span>
+                <h2 class="programs-title">Дополнительные программы</h2>
+                <p class="programs-sub">
+                  Шесть быстрых модулей для глубокой проверки. Запускаются скрытно — без окон, консоли и Win+R,
+                  и работают только с локальными данными компьютера.
+                </p>
+              </div>
+              <button class="ghost-btn" id="programsBackBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19.5 12h-14" />
+                  <path d="M11 6.5L5.5 12 11 17.5" />
+                </svg>
+                В главное меню
+              </button>
+            </header>
+
+            <div class="programs-grid" id="programsGrid"></div>
+
+            <footer class="programs-foot">
+              <span class="programs-foot__item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 12s3.1-6 8.5-6 8.5 6 8.5 6-3.1 6-8.5 6-8.5-6-8.5-6z" />
+                  <path d="M4 4l16 16" />
+                </svg>
+                Внешние окна не открываются
+              </span>
+              <span>Результаты каждого модуля открываются в проводнике</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Чистый результат дополнительной программы -->
+        <section class="view program-result-view" id="programResultView" hidden aria-live="polite">
+          <div class="program-result-card">
+            <div class="success-ring success-ring--compact" aria-hidden="true">
+              <span class="success-ring__halo"></span>
+              <span class="success-ring__ripple"></span>
+              <span class="success-ring__circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.2 12.6l4.5 4.5L18.9 7.4" />
+                </svg>
+              </span>
+            </div>
+            <div class="program-result__badge" id="programResultBadge">EVERIFYING</div>
+            <h2 class="program-result__title" id="programResultTitle">Проверка завершена</h2>
+            <p class="program-result__sub" id="programResultSub">Ничего подозрительного не найдено.</p>
+            <div class="program-result__summary" id="programResultSummary">¬</div>
+            <div class="result-actions">
+              <button class="primary-btn" id="programResultProgramsBtn" type="button">
+                <span class="primary-btn__sprite-wrap" aria-hidden="true">
+                  <img class="sprite" src="../assets/img/icons/portal-frame.svg" alt="" draggable="false" />
+                </span>
+                <span>К программам</span>
+                <span class="primary-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 12h14" />
+                    <path d="M13 6.5l5.5 5.5-5.5 5.5" />
+                  </svg>
+                </span>
+              </button>
+              <button class="ghost-btn" id="programResultHomeBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 10.5L12 4l8 6.5" />
+                  <path d="M6.5 9.5V19h11V9.5" />
+                </svg>
+                В главное меню
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Нижняя строка -->
+      <footer class="bottombar">
+        <div class="bottombar__left">
+          <span class="bottombar__mark" aria-hidden="true"></span>
+          <span class="bottombar__name">LW CHECKER</span>
+          <span class="bottombar__dot" aria-hidden="true"></span>
+          <span>Защита честной игры</span>
+        </div>
+        <div class="bottombar__right">
+          <span class="bottombar__version">v1.0.0</span>
+          <span class="bottombar__dot" aria-hidden="true"></span>
+          <span>Windows</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="background.js"></script>
+    <script src="window.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

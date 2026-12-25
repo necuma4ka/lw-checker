@@ -1,0 +1,317 @@
+/* ==========================================================================
+   LW Checker · Тема «Край» (The End)
+   Глубокая фиолетовая ночь, сияние портала, бирюза эндер-жемчуга.
+   ========================================================================== */
+
+:root {
+  --bg: #0a0616;
+  --bg-deep: #070312;
+  --bg-elev: #110a24;
+  --surface: #191033;
+  --surface-2: #221644;
+  --line: rgba(196, 167, 255, 0.14);
+  --line-strong: rgba(196, 167, 255, 0.28);
+  --text: #f5f0ff;
+  --text-2: #cbbfe8;
+  --text-3: #9588bc;
+
+  --violet: #8b5cf6;
+  --violet-2: #a78bfa;
+  --violet-3: #c4a7ff;
+  --violet-deep: #5b21b6;
+  --magenta: #d946ef;
+  --orchid: #f0abfc;
+  --pink: #f5d0fe;
+  --teal: #2dd4bf;
+  --teal-2: #5eead4;
+  --teal-deep: #0d9488;
+  --green: #34d399;
+  --rose: #fb7185;
+  --crimson: #f43f5e;
+  --endstone: #e9dfae;
+
+  --grad: linear-gradient(135deg, #c9aaff 0%, #9d6bff 30%, #7c3aed 64%, #b53df0 100%);
+  --grad-soft: linear-gradient(135deg, rgba(196, 167, 255, 0.22), rgba(139, 92, 246, 0.12));
+  --grad-teal: linear-gradient(135deg, #ccfbf1 0%, #5eead4 34%, #2dd4bf 68%, #34d399 100%);
+  --grad-rose: linear-gradient(135deg, #ffe0ef 0%, #fb7185 36%, #f43f5e 68%, #d946ef 100%);
+
+  --glow-violet: rgba(139, 92, 246, 0.42);
+  --glow-magenta: rgba(217, 70, 239, 0.32);
+  --glow-teal: rgba(45, 212, 191, 0.32);
+
+  --font: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Unbounded", "Manrope", "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: rgba(167, 139, 250, 0.45);
+  color: #fff;
+}
+
+:focus {
+  outline: none;
+}
+
+/* --- Пиксельные спрайты-иконки ------------------------------------------- */
+
+.sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  image-rendering: pixelated;
+}
+
+/* --- Скроллбары ----------------------------------------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.45) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: rgba(167, 139, 250, 0.42);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 167, 255, 0.66);
+  background-clip: padding-box;
+}
+
+/* --- Общие элементы управления окном -------------------------------------- */
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.win-btn {
+  width: 38px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(226, 214, 255, 0.62);
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--ease-out);
+}
+
+.win-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.win-btn:hover {
+  background: rgba(196, 167, 255, 0.12);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.22);
+}
+
+.win-btn:active {
+  background: rgba(196, 167, 255, 0.18);
+  transform: scale(0.94);
+}
+
+.win-btn--close:hover {
+  background: linear-gradient(135deg, #fb7185, #d946ef);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(217, 70, 239, 0.4);
+}
+
+.win-btn--close:active {
+  background: linear-gradient(135deg, #f43f5e, #c026d3);
+}
+
+.win-btn:focus-visible {
+  outline: 2px solid var(--violet-3);
+  outline-offset: -2px;
+}
+
+.win-btn .icon-restore {
+  display: none;
+}
+
+html.is-maximized .win-btn .icon-maximize {
+  display: none;
+}
+
+html.is-maximized .win-btn .icon-restore {
+  display: block;
+}
+
+/* --- Общие ключевые кадры -------------------------------------------------- */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes status-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes halo-breathe {
+  from {
+    opacity: 0.62;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes float-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes drift-slow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drift-slow-alt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-4%, 3%, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

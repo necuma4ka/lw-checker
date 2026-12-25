@@ -1,0 +1,26 @@
+{
+  "name": "lw-checker",
+  "productName": "LW Checker",
+  "version": "1.0.0",
+  "description": "LW Checker — приложение для проверки игроков Minecraft на читы",
+  "main": "src/main/main.js",
+  "author": "LW Checker",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/make-icons.js",
+    "pack": "node scripts/build.js",
+    "pack:single": "node scripts/build.js && node scripts/build-single.js",
+    "test": "node scripts/test-verifier.js && node scripts/test-app.js",
+    "test:packaged": "node scripts/verify-packaged.js",
+    "screenshots": "node scripts/capture.js"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.1.3",
+    "electron": "45.8.2",
+    "electron-packager": "17.1.2",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}
