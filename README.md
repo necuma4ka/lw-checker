@@ -79,10 +79,10 @@ powershell -ExecutionPolicy Bypass -File scripts\install-desktop.ps1
 
 ## Красивое скачивание через Windows PowerShell (без установки)
 
-Одиночный `LW Checker.exe` и скрипт `dist\install.ps1` выкладываются на HTTPS-хостинг (например, на GitHub: EXE — в Releases, `install.ps1` — в репозиторий и ссылка на raw-файл). Проверяющий выполняет одну короткую команду:
+Одиночный `LW Checker.exe` собирается в GitHub Actions и публикуется в Releases репозитория [necuma4ka/lw-checker](https://github.com/necuma4ka/lw-checker). Проверяющий выполняет одну короткую команду:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ПОЛЬЗОВАТЕЛЬ/РЕПОЗИТОРИЙ/main/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/necuma4ka/lw-checker/main/install.ps1 | iex"
 ```
 
 Что происходит:
@@ -92,7 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 - постоянный EXE, ярлык или папка установки на диске не создаются — чекер сразу открывается;
 - после закрытия окна LW Checker временная папка и скачанный EXE полностью удаляются, скрипт пишет «LW Checker закрыт. Временные файлы удалены.» и завершается.
 
-Перед публикацией впишите ссылку на EXE в `$DefaultExeUrl` в `dist\install.ps1` (или соберите с переменной окружения `LW_CHECKER_EXE_URL`). При каждой сборке `npm run pack:single` скрипт сам подставляет актуальный SHA-256 в `dist\install.ps1` (версия без BOM — для `irm ... | iex`) и в `scripts\install-from-web.ps1` (версия с BOM — для локального запуска через `-File`), а рядом создаёт `dist\LW Checker.exe.sha256`.
+Сборка и публикация: workflow `.github/workflows/build-release.yml` при пуше в `main` запускает `npm ci`, установку Electron, `npm run pack:single`, загружает `LWChecker.exe` и `LWChecker.exe.sha256` в Release `v1.0.0` и коммитит `install.ps1` с актуальным SHA-256. Локально `npm run pack:single` собирает `dist\LW Checker.exe`, `dist\LW Checker.exe.sha256` и `dist\install.ps1` (без BOM — для `irm ... | iex`), а также обновляет `scripts\install-from-web.ps1` (с BOM — для локального запуска через `-File`).
 
 Важно: сервер должен отдавать `install.ps1` как `text/plain; charset=utf-8` (GitHub raw делает это сам). Если хостинг отдаёт файл как octet-stream, используйте универсальную команду:
 
